@@ -1,0 +1,32 @@
+{
+  "name": "@trenchflow/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo 'lint skipped @trenchflow/api'",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.1.0",
+    "@fastify/rate-limit": "^10.2.0",
+    "@prisma/client": "^6.6.0",
+    "@trenchflow/scoring": "workspace:*",
+    "@trenchflow/shared": "workspace:*",
+    "@trenchflow/solana": "workspace:*",
+    "@trenchflow/types": "workspace:*",
+    "fastify": "^5.2.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.6.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "@types/node": "^22.14.1"
+  }
+}

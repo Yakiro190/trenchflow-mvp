@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #050505;
+  color: #f5f5f5;
+}
+
+body {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    radial-gradient(circle at 50% -20%, rgba(59, 249, 109, 0.08), transparent 32%),
+    radial-gradient(circle at 90% 0%, rgba(255, 77, 103, 0.05), transparent 26%);
+  background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%;
+}
+
+* {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+}
+
+::selection {
+  background: rgba(59, 249, 109, 0.25);
+  color: white;
+}

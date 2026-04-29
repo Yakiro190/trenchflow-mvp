@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrenchFlow Panel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">TrenchFlow</p>
+        <h1>Side Panel</h1>
+        <span id="status-pill" class="pill">Idle</span>
+      </header>
+
+      <section class="card">
+        <h2>Detected contract addresses</h2>
+        <p class="small">Visible-page scan only. No seed phrase fields are read.</p>
+        <div id="detections" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Quick actions</h2>
+        <div class="actions">
+          <button id="analyze-btn">Analyze</button>
+          <button id="open-terminal-btn">Open in TrenchFlow Terminal</button>
+          <button id="copy-btn">Copy CA</button>
+          <button id="watchlist-btn">Add to Watchlist</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <h2>Compact risk view</h2>
+          <span id="demo-badge" class="badge hidden">Demo Data</span>
+        </div>
+        <div id="analysis" class="analysis empty">Select an address and click Analyze.</div>
+      </section>
+
+      <section class="card">
+        <h2>Permission rationale</h2>
+        <ul>
+          <li>activeTab + scripting: detect visible addresses.</li>
+          <li>storage: keep local watchlist.</li>
+          <li>sidePanel: persistent compact analysis UI.</li>
+          <li>Never requests seed phrase or private keys.</li>
+          <li>Never auto-executes a trade.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

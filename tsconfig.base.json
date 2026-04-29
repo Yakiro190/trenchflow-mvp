@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@trenchflow/types": ["packages/types/src"],
+      "@trenchflow/shared": ["packages/shared/src"],
+      "@trenchflow/scoring": ["packages/scoring/src"],
+      "@trenchflow/solana": ["packages/solana/src"],
+      "@trenchflow/ui": ["packages/ui/src"]
+    }
+  }
+}

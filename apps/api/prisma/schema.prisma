@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String            @id @default(cuid())
+  email          String            @unique
+  username       String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  watchlistItems WatchlistItem[]
+  trackedWallets TrackedWallet[]
+  paperTrades    PaperTrade[]
+  signalEvents   SignalEvent[]
+}
+
+model WatchlistItem {
+  id          String   @id @default(cuid())
+  userId      String
+  tokenAddress String
+  tokenSymbol String
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tokenAddress])
+}
+
+model TrackedWallet {
+  id         String   @id @default(cuid())
+  userId     String
+  address    String
+  label      String?
+  riskFlag   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, address])
+}
+
+model TokenSnapshot {
+  id              String   @id @default(cuid())
+  tokenAddress    String
+  symbol          String
+  priceUsd        Decimal
+  volume24hUsd    Decimal
+  liquidityUsd    Decimal
+  capturedAt      DateTime @default(now())
+}
+
+model TokenRiskReport {
+  id                   String   @id @default(cuid())
+  tokenAddress         String
+  humanFlowScore       Int
+  devRiskScore         Int
+  impulseScore         Int
+  cautionLevel         String
+  reportJson           Json
+  createdAt            DateTime @default(now())
+
+  @@index([tokenAddress, createdAt])
+}
+
+model PaperTrade {
+  id           String   @id @default(cuid())
+  userId       String
+  tokenAddress String
+  tokenSymbol  String
+  side         String
+  entryPrice   Decimal
+  exitPrice    Decimal?
+  sizeUsd      Decimal
+  pnlUsd       Decimal?
+  pnlPercent   Decimal?
+  note         String?
+  createdAt    DateTime @default(now())
+  closedAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tokenAddress])
+}
+
+model DecodedTransaction {
+  id          String   @id @default(cuid())
+  userId      String?
+  routeHint   String?
+  safeToSign  Boolean
+  findings    Json
+  rawPayload  Json
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model SignalEvent {
+  id          String   @id @default(cuid())
+  userId      String?
+  tokenAddress String
+  source      String
+  eventType   String
+  payload     Json
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tokenAddress, createdAt])
+}
