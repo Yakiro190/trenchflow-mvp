@@ -4,10 +4,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cn } from "./utils";
 
-export function GlassPanel({
-  className,
-  children
-}: PropsWithChildren<{ className?: string }>) {
+export function GlassPanel({ className, children }: PropsWithChildren<{ className?: string }>) {
   return (
     <div
       className={cn(
@@ -103,18 +100,27 @@ export function MetricCard({
 
 function Trend({ trend }: { trend: "up" | "down" | "neutral" }) {
   if (trend === "neutral") return <span className="text-xs text-zinc-400">flat</span>;
-  return <span className={cn("text-xs font-medium", trend === "up" ? "text-emerald-300" : "text-rose-300")}>{trend}</span>;
+  return (
+    <span className={cn("text-xs font-medium", trend === "up" ? "text-emerald-300" : "text-rose-300")}>{trend}</span>
+  );
 }
 
 export function SkeletonLine({ className }: { className?: string }) {
   return <div className={cn("h-3 animate-pulse rounded bg-zinc-700/40", className)} />;
 }
 
-export function TerminalFeed({ rows }: { rows: Array<{ label: string; value: string; tone?: "good" | "bad" | "neutral" }> }) {
+export function TerminalFeed({
+  rows
+}: {
+  rows: Array<{ label: string; value: string; tone?: "good" | "bad" | "neutral" }>;
+}) {
   return (
     <div className="font-mono text-xs leading-6">
       {rows.map((row) => (
-        <div key={`${row.label}-${row.value}`} className="grid grid-cols-[140px_1fr] gap-2 border-b border-white/5 py-1 last:border-none">
+        <div
+          key={`${row.label}-${row.value}`}
+          className="grid grid-cols-[140px_1fr] gap-2 border-b border-white/5 py-1 last:border-none"
+        >
           <span className="text-zinc-500">{row.label}</span>
           <span
             className={cn(

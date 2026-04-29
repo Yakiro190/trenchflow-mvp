@@ -15,14 +15,17 @@ await mkdir(distDir, { recursive: true });
 await Promise.all([
   cp(resolve(srcDir, "manifest.json"), resolve(distDir, "manifest.json")),
   cp(resolve(srcDir, "sidepanel.html"), resolve(distDir, "sidepanel.html")),
-  cp(resolve(srcDir, "sidepanel.css"), resolve(distDir, "sidepanel.css"))
+  cp(resolve(srcDir, "sidepanel.css"), resolve(distDir, "sidepanel.css")),
+  cp(resolve(srcDir, "options.html"), resolve(distDir, "options.html")),
+  cp(resolve(srcDir, "options.css"), resolve(distDir, "options.css"))
 ]);
 
 const options = {
   entryPoints: {
     background: resolve(srcDir, "background.ts"),
     content: resolve(srcDir, "content.ts"),
-    sidepanel: resolve(srcDir, "sidepanel.ts")
+    sidepanel: resolve(srcDir, "sidepanel.ts"),
+    options: resolve(srcDir, "options.ts")
   },
   bundle: true,
   outdir: distDir,
@@ -30,7 +33,9 @@ const options = {
   target: ["chrome114"],
   sourcemap: true,
   define: {
-    "process.env.NODE_ENV": JSON.stringify(watch ? "development" : "production")
+    "process.env.NODE_ENV": JSON.stringify(watch ? "development" : "production"),
+    __APP_BASE_URL__: JSON.stringify(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    __API_BASE_URL__: JSON.stringify(process.env.API_BASE_URL ?? "http://localhost:4001")
   },
   logLevel: "info"
 };

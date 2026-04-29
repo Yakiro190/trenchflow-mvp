@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "TrenchFlow Detector",
-  "description": "Detect Solana contract addresses on-page and open risk context in TrenchFlow.",
-  "version": "0.1.0",
+  "description": "Detect Solana contract addresses on approved sites and open risk context in TrenchFlow.",
+  "version": "0.2.0",
+  "minimum_chrome_version": "114",
   "action": {
     "default_title": "Open TrenchFlow panel"
   },
@@ -10,15 +11,24 @@
     "service_worker": "background.js"
   },
   "permissions": ["activeTab", "scripting", "storage", "sidePanel", "tabs"],
-  "host_permissions": ["http://*/*", "https://*/*", "http://localhost:3000/*", "http://localhost:4001/*"],
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
+  "optional_host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://web.telegram.org/*",
+    "https://discord.com/*",
+    "https://axiom.trade/*",
+    "https://photon-sol.tinyastro.io/*",
+    "https://gmgn.ai/*",
+    "https://dexscreener.com/*",
+    "https://birdeye.so/*",
+    "https://*/*",
+    "http://*/*"
   ],
   "side_panel": {
     "default_path": "sidepanel.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   }
 }

@@ -34,13 +34,7 @@ export function scoreHumanFlow(input: HumanFlowInputs): ScoreResult {
   const liquidity = clamp(input.liquidityStability * 100);
   const social = clamp(input.socialVelocity * 10.2);
 
-  const score = clamp(
-    buyerPower * 0.22 +
-      decentralization * 0.22 +
-      hygiene * 0.2 +
-      liquidity * 0.2 +
-      social * 0.16
-  );
+  const score = clamp(buyerPower * 0.22 + decentralization * 0.22 + hygiene * 0.2 + liquidity * 0.2 + social * 0.16);
 
   const reasons = [
     `Unique buyer depth: ${input.uniqueBuyers} wallets with ${input.buyerVelocity.toFixed(2)} buyers/min.`,
@@ -57,13 +51,7 @@ export function scoreHumanFlow(input: HumanFlowInputs): ScoreResult {
   return {
     score: Math.round(score),
     label: labelFromScore(score),
-    confidence: confidenceFromVariance([
-      buyerPower,
-      decentralization,
-      hygiene,
-      liquidity,
-      social
-    ]),
+    confidence: confidenceFromVariance([buyerPower, decentralization, hygiene, liquidity, social]),
     reasons,
     warnings
   };
@@ -149,7 +137,11 @@ export function scoreImpulse(input: ImpulseInputs): ScoreResult {
   };
 }
 
-export function deriveCautionLevel(humanFlowScore: number, devRiskScore: number, impulseScore: number): {
+export function deriveCautionLevel(
+  humanFlowScore: number,
+  devRiskScore: number,
+  impulseScore: number
+): {
   level: CautionLevel;
   recommendation: string;
 } {

@@ -9,11 +9,13 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@trenchflow/types": "workspace:*"
+    "@trenchflow/types": "workspace:*",
+    "@trenchflow/scoring": "workspace:*",
+    "@trenchflow/data": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo 'lint skipped @trenchflow/shared'"
+    "lint": "eslint src --max-warnings=0"
   }
 }

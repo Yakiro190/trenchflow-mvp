@@ -7,7 +7,7 @@
     "dev": "node ./scripts/build.mjs --watch",
     "build": "node ./scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo 'lint skipped @trenchflow/extension'"
+    "lint": "eslint src --max-warnings=0"
   },
   "dependencies": {
     "@solana/web3.js": "^1.98.4",

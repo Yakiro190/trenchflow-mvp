@@ -4,10 +4,13 @@ node_modules
 dist
 build
 coverage
+*.tsbuildinfo
+.turbo
 .env
 .env.local
 .env.*.local
 apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal
-pnpm-lock.yaml
 .DS_Store
+playwright-report
+test-results

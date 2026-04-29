@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrenchFlow Extension Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>TrenchFlow Extension Settings</h1>
+      <p class="subtitle">Site-by-site permissions. No broad all-site scanning by default.</p>
+
+      <section class="card">
+        <h2>API and app URLs</h2>
+        <label>
+          API base URL
+          <input id="api-url" type="url" placeholder="https://api.trenchflow.io" />
+        </label>
+        <label>
+          App base URL
+          <input id="app-url" type="url" placeholder="https://app.trenchflow.io" />
+        </label>
+        <button id="save-urls" class="primary">Save URLs</button>
+      </section>
+
+      <section class="card">
+        <h2>Allowed sites</h2>
+        <p class="small">Grant host permission only to domains you trust.</p>
+        <div id="site-list" class="site-list"></div>
+
+        <div class="custom-domain">
+          <input id="custom-domain" type="text" placeholder="example.com" />
+          <button id="add-custom" class="primary">Grant custom domain</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Scanner controls</h2>
+        <label class="inline"><input type="checkbox" id="pause-scanner" /> Pause scanner</label>
+        <label class="inline"><input type="checkbox" id="auto-scan" /> Auto-scan allowed sites on page load</label>
+      </section>
+
+      <p id="status" class="status">Ready.</p>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

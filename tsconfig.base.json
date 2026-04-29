@@ -19,7 +19,8 @@
       "@trenchflow/shared": ["packages/shared/src"],
       "@trenchflow/scoring": ["packages/scoring/src"],
       "@trenchflow/solana": ["packages/solana/src"],
-      "@trenchflow/ui": ["packages/ui/src"]
+      "@trenchflow/ui": ["packages/ui/src"],
+      "@trenchflow/data": ["packages/data/src"]
     }
   }
 }

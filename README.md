@@ -1,243 +1,303 @@
-# TrenchFlow MVP
+# TrenchFlow Prototype
 
-**One-liner:** The signal-to-execution layer for Solana trench traders.  
-**Core promise:** See the signal. Decode the trap. Execute before the crowd.
+**Positioning:** Trade the signal only after you decode the trap.  
+**One-liner:** The signal-to-execution layer for Solana trench traders.
 
-TrenchFlow is built as a full monorepo MVP with:
-- premium landing page
-- web terminal dashboard (`/app`)
-- Fastify API
-- deterministic scoring engine
-- Solana safety utilities
-- Chrome extension (Manifest V3) with on-page CA detection + side panel analysis
+TrenchFlow is a monorepo prototype for Solana traders who care about speed **and** signing safety.
+It combines:
 
-> This MVP is intentionally safety-first:
-> - no seed phrase collection
-> - no private key storage
-> - no hidden transaction instructions
-> - no auto-trading
-> - demo data is clearly labeled when live integrations are missing
+- contract address detection (web + extension)
+- token risk scoring (HumanFlow / DevRisk / Impulse)
+- wallet/dev behavior context
+- transaction decode + safety checks before execution
 
 ---
 
-## Monorepo Architecture
+## Product safety principles
+
+- No seed phrase collection
+- No private key storage
+- No hidden transaction instructions
+- No hidden fees
+- No auto-trading without explicit user confirmation
+- Demo data is always labeled as demo
+- Adapter failures degrade safely to demo/fallback mode
+
+---
+
+## Monorepo architecture
 
 ```txt
 apps/
-  web/          # Next.js landing + terminal dashboard
-  api/          # Fastify API + Prisma schema
-  extension/    # Chrome extension MV3 side panel + content script
+  web/          Next.js app (landing + /app trading terminal)
+  api/          Fastify API (validation, adapters, decode endpoints)
+  extension/    Chrome MV3 extension (side panel + options + scoped scanner)
+
 packages/
-  ui/           # Shared premium UI primitives
-  shared/       # Constants, fixtures, deterministic demo builders
-  solana/       # Address validation, decode helpers, safety checks, adapters
-  scoring/      # HumanFlow / DevRisk / Impulse deterministic scoring
-  types/        # Shared TypeScript contracts
+  types/        shared contracts
+  scoring/      deterministic scoring functions
+  solana/       address validation, decoder, safety checks, swap quote adapters
+  shared/       shared analysis pipeline + fixtures + constants
+  data/         market data adapter layer (demo, dexscreener, placeholders)
+  ui/           shared UI primitives
 ```
 
 ---
 
-## Product Surface
+## Core flows implemented
 
-### Landing (`/`)
-Includes all requested sections:
-1. Hero + animated terminal-style preview
-2. Problem section (old workflow vs TrenchFlow flow)
-3. Product modules grid
-4. Security manifesto
-5. Functional live demo terminal preview
-6. Extension preview + permission rationale
-7. Generic comparison table (no competitor names)
-8. Final CTA block
+### Web terminal (`/app`)
 
-### Web App (`/app`)
-Tabs implemented:
-- Terminal
-- Watchlist (localStorage persistence)
-- Wallet Radar
-- DevTrace
-- Paper Mode (localStorage persistence)
-- Security Center
-- Settings
+- Terminal tab with:
+  - CA input + analysis
+  - source/confidence badges
+  - HumanFlow / DevRisk / Impulse explanation panels
+  - caution summary + execution lock states
+  - route provider selector, quote refresh, slippage/priority presets
+  - decoder preview and simulation-only execution framing
+- Watchlist with notes/tags/filter/sort/remove
+- Wallet Radar with quality score + dev-link context
+- DevTrace with timeline + repeat metadata
+- Paper Mode with buy/sell PnL and manual close
+- Security Center with paste/decode/copy report flow
 
-Includes:
-- demo mode badge
-- wallet connected/disconnected status
-- loading skeletons, empty states, error states
-- keyboard shortcuts:
-  - `Cmd/Ctrl + K` → CA search modal
-  - `Esc` → closes command palette
+### API
 
-### API (`apps/api`)
-Routes implemented:
 - `GET /api/analyze-token?address=`
 - `GET /api/wallet/:address`
 - `GET /api/devtrace/:wallet`
+- `GET /api/watchlist`
 - `POST /api/watchlist`
 - `POST /api/paper-trade`
 - `POST /api/decode-transaction`
+- `GET /api/simulate/:address`
+- `GET /health`
+- `GET /api/docs` (OpenAPI-lite JSON)
 
-If live integrations are missing, API returns realistic **`demo: true`** payloads.
+### Extension (MV3)
 
-### Extension (`apps/extension`)
-Manifest V3 extension with:
-- minimal permissions for required behavior
-- content script CA detection on visible page text
-- subtle TrenchFlow underline highlight on detected addresses
-- side panel with:
-  - Analyze
-  - Open in TrenchFlow Terminal
-  - Copy CA
-  - Add to Watchlist
-- explicit safety and permission rationale
-
-No seed/private key capture, no auto-execution logic.
-
----
-
-## Security Model
-
-- **No private key handling** in codebase
-- **No seed phrase prompts**
-- **No hidden instruction execution**
-- **Transaction decode + safety checks** before signing flows
-- **Fee visibility** in decoder output
-- **Simulation placeholder** included with explicit demo warning
-- **Input validation** with Zod + Solana address checks
-- **Rate limiting** configured in Fastify (`@fastify/rate-limit`)
-- **No `eval` / no remote script execution**
-- Extension uses textContent rendering (no unsafe HTML injection)
+- No all-sites scanning by default
+- Optional host permissions (site-by-site)
+- Side panel tabs:
+  - Detections
+  - Analysis
+  - Security
+  - Permissions
+  - Audit log
+- Options page:
+  - API URL + App URL settings
+  - allow/revoke supported domains
+  - custom domain grants
+  - pause scanner / auto-scan toggles
+- Local audit log stores only:
+  - domain
+  - detection count
+  - timestamp
 
 ---
 
-## Setup
+## Shared analysis pipeline (single source of truth)
 
-## 1) Prerequisites
+Located in `packages/shared/src/analysis.ts`:
+
+- `buildTokenAnalysis()`
+- `buildDemoTokenAnalysis()`
+- `buildLiveTokenAnalysisPlaceholder()`
+- `deriveRiskExplanations()`
+- `buildCautionSummary()`
+
+Both API and web fallback use this pipeline to avoid duplicated scoring logic.
+
+---
+
+## Adapter layer
+
+`packages/data` defines `MarketDataProvider` with:
+
+- `getTokenOverview`
+- `getTokenLiquidity`
+- `getTokenHolders`
+- `getTokenTrades`
+- `getTokenSocialSignals`
+- `getTokenDataset`
+
+Adapters:
+
+- `DemoMarketDataAdapter`
+- `DexScreenerMarketDataAdapter`
+- `BirdeyeMarketDataAdapter` (placeholder)
+- `SolanaRpcMarketDataAdapter` (placeholder)
+
+Every dataset carries metadata:
+
+- `source`
+- `demo`
+- `fetchedAt`
+- `confidence`
+- `stale`
+
+---
+
+## Transaction decoder scope
+
+`packages/solana/src/index.ts` now supports:
+
+- decoding serialized tx input (base64 / base58 / JSON)
+- version labels (`legacy`, `v0`, `unknown`)
+- instruction extraction and partial program classification
+- signer/writable summaries
+- transfer summaries (SOL + SPL placeholder)
+- safety findings and sign verdict
+
+Current labels in UI/API:
+
+- `decoded`
+- `partially_decoded`
+- `unknown_program`
+- `needs_manual_verification`
+
+> This is **not** a full formal audit engine yet. Unknown and partial routes still require manual verification.
+
+---
+
+## Local setup
+
+### 1) Prerequisites
+
 - Node.js 20+
-- Corepack enabled (recommended) or pnpm installed
-- PostgreSQL (for future persistence)
-- Redis (optional, for future live feed architecture)
+- Corepack enabled
+- pnpm via Corepack
 
-## 2) Install
+### 2) Install
+
 ```bash
 corepack pnpm install
 ```
 
-## 3) Environment
+### 3) Configure env
+
 ```bash
 cp .env.example .env
 ```
 
-## 4) Run web app
+### 4) Run apps
+
+Web:
+
 ```bash
 corepack pnpm dev
 ```
-Web runs at `http://localhost:3000`.
 
-## 5) Run API (optional but recommended)
+API:
+
 ```bash
 corepack pnpm --filter @trenchflow/api dev
 ```
-API runs at `http://localhost:4001`.
 
-## 6) Build extension
+All apps in parallel:
+
+```bash
+corepack pnpm dev:all
+```
+
+---
+
+## Build verification
+
+Run these before merge:
+
+```bash
+corepack pnpm install
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm --filter @trenchflow/web build
+corepack pnpm --filter @trenchflow/api build
+corepack pnpm --filter @trenchflow/extension build
+```
+
+---
+
+## Testing
+
+Unit/integration:
+
+```bash
+corepack pnpm test
+```
+
+Covers:
+
+- scoring stability
+- caution logic
+- analysis determinism
+- address validation
+- transaction safety findings
+- API invalid input
+- extension extraction utility behavior
+
+E2E (Playwright):
+
+```bash
+corepack pnpm test:e2e
+```
+
+---
+
+## Chrome extension loading
+
+1. Build extension
+
 ```bash
 corepack pnpm --filter @trenchflow/extension build
 ```
-Output: `apps/extension/dist`
 
-## 7) Load extension in Chrome
-1. Open `chrome://extensions`
-2. Enable **Developer mode**
-3. Click **Load unpacked**
-4. Select `apps/extension/dist`
+2. Open `chrome://extensions`
+3. Enable Developer Mode
+4. Load unpacked: `apps/extension/dist`
 
 ---
 
-## Prisma Schema
+## Demo mode vs live mode
 
-Schema file: `apps/api/prisma/schema.prisma`  
-Models included:
-- `User`
-- `WatchlistItem`
-- `TrackedWallet`
-- `TokenSnapshot`
-- `TokenRiskReport`
-- `PaperTrade`
-- `DecodedTransaction`
-- `SignalEvent`
+### Demo mode
 
----
+Used when live adapters are unavailable or disabled.
 
-## Demo Mode vs Production-Ready
+- clearly marked in API and UI
+- deterministic data
+- safe simulation framing
 
-### Demo Mode (implemented now)
-- deterministic scoring fixtures
-- fallback token analysis / dev trace / wallet radar
-- simulated transaction placeholder
-- extension side panel demo analysis if API unavailable
+### Live mode
 
-### Production-Ready Foundations (implemented)
-- adapter interfaces for Jupiter / Raydium / Pump.fun
-- API route contracts
-- safety check pipeline and decode report structure
-- Prisma schema + data model
-- rate-limit + input validation scaffolding
+Uses configured adapters and keeps fallback behavior safe.
+If live fetch fails, TrenchFlow returns fallback data with source/confidence metadata.
 
 ---
 
-## TODO: Production Integrations
+## Deployment notes
 
-1. **Market Data Adapters**
-   - connect Birdeye / DexScreener / on-chain indexers
-   - add cache layer (Redis)
-
-2. **Execution Adapters**
-   - wire real Jupiter quote/build/swap transaction flow
-   - add Raydium + Pump.fun swap adapters
-
-3. **Wallet Cluster Intelligence**
-   - graph-backed clustering service
-   - funding path analysis with confidence scoring
-
-4. **Transaction Decoder**
-   - full route decoding from serialized transactions
-   - richer unknown-program classification
-
-5. **Auth + User Data**
-   - add wallet-linked auth session model
-   - persist watchlist, tracked wallets, paper trades in Postgres
-
-6. **WebSocket Feeds**
-   - live contract-detection events
-   - streaming token risk updates
-
-7. **Extension Hardening**
-   - add stricter host-match controls
-   - optional user-selected site-scoping
-
-8. **Security Auditing**
-   - static + dynamic extension audit
-   - fuzz testing for decoder safety checks
+- Web/API can be deployed separately (Vercel/Fly/Render style split)
+- Extension build artifacts are static in `apps/extension/dist`
+- CI workflow: `.github/workflows/ci.yml`
 
 ---
 
-## Main File Map
+## Security + Privacy + Roadmap
 
-- Landing page: `apps/web/components/landing-page.tsx`
-- Dashboard: `apps/web/components/dashboard.tsx`
-- API server: `apps/api/src/server.ts`
-- API scoring pipeline: `apps/api/src/lib/analyze.ts`
-- Solana safety utilities: `packages/solana/src/index.ts`
-- Scoring engine: `packages/scoring/src/index.ts`
-- Demo fixtures: `packages/shared/src/index.ts`
-- Extension content scanner: `apps/extension/src/content.ts`
-- Extension side panel: `apps/extension/src/sidepanel.ts`
-- Extension service worker: `apps/extension/src/background.ts`
+See:
+
+- `SECURITY.md`
+- `PRIVACY.md`
+- `ROADMAP.md`
+- `CHANGELOG.md`
 
 ---
 
-## Notes
+## Known limitations
 
-- This MVP is intentionally transparent about demo fixtures.
-- It is designed to be a serious base for a security-first Solana trading product, not a black-box click-faster tool.
+- Birdeye and RPC adapters are placeholders
+- No production execution pipeline wired to wallet signing yet
+- Decoder includes partial program classification; unknown programs require manual review
+- Auth/session is a placeholder design (no SIWS flow yet)

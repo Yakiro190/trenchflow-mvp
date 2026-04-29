@@ -4,6 +4,16 @@ export type CautionLevel = "Low" | "Guarded" | "High" | "Extreme";
 
 export type ScoreConfidence = "low" | "medium" | "high";
 
+export type DataSource = "demo" | "dexscreener" | "birdeye" | "solana-rpc" | "unknown";
+
+export interface SourceMeta {
+  source: DataSource;
+  demo: boolean;
+  fetchedAt: string;
+  confidence: ScoreConfidence;
+  stale: boolean;
+}
+
 export interface ScoreResult {
   score: number;
   label: ScoreLabel;
@@ -42,6 +52,66 @@ export interface ImpulseInputs {
   socialAcceleration: number;
 }
 
+export interface TokenOverview {
+  address: string;
+  symbol: string;
+  name: string;
+  priceUsd: number;
+  marketCapUsd: number;
+  volume24hUsd: number;
+  priceChange1hPct: number;
+  pairUrl?: string;
+}
+
+export interface TokenLiquidity {
+  liquidityUsd: number;
+  lockedRatio: number;
+  poolCount: number;
+  liquidityStability: number;
+}
+
+export interface TokenHoldersSummary {
+  top10Concentration: number;
+  top20Concentration: number;
+  uniqueHolders: number;
+  freshWalletRatio: number;
+  smartWalletOverlap: number;
+}
+
+export interface TokenTradesSummary {
+  buyCount5m: number;
+  sellCount5m: number;
+  buyVolume5mUsd: number;
+  sellVolume5mUsd: number;
+  bundleConcentration: number;
+  botRepeatPattern: number;
+}
+
+export interface TokenSocialSignals {
+  mentionsPerMinute: number;
+  socialVelocity: number;
+  socialAcceleration: number;
+  sourceCount: number;
+}
+
+export interface TokenMarketDataset {
+  meta: SourceMeta;
+  overview: TokenOverview;
+  liquidity: TokenLiquidity;
+  holders: TokenHoldersSummary;
+  trades: TokenTradesSummary;
+  social: TokenSocialSignals;
+  dev: {
+    previousLaunches: number;
+    rugLikeHistory: number;
+    linkedFundingWallets: number;
+    earlySupplyConcentration: number;
+    liquidityRemovalBehavior: number;
+    repeatedDeployerPattern: number;
+    devWallet: string;
+  };
+}
+
 export interface TokenRiskMetrics {
   uniqueBuyers: number;
   buyerVelocity: number;
@@ -58,8 +128,20 @@ export interface TokenRiskMetrics {
   devWallet: string;
 }
 
+export interface RiskExplanation {
+  title: string;
+  summary: string;
+  details: string[];
+}
+
+export interface CautionSummary {
+  level: CautionLevel;
+  recommendation: string;
+  blockers: string[];
+}
+
 export interface TokenAnalysisReport {
-  demo: boolean;
+  meta: SourceMeta;
   address: string;
   tokenName: string;
   tokenSymbol: string;
@@ -71,9 +153,11 @@ export interface TokenAnalysisReport {
   humanFlow: ScoreResult;
   devRisk: ScoreResult;
   impulse: ScoreResult;
-  caution: {
-    level: CautionLevel;
-    recommendation: string;
+  caution: CautionSummary;
+  explanations: {
+    humanFlow: RiskExplanation;
+    devRisk: RiskExplanation;
+    impulse: RiskExplanation;
   };
 }
 
@@ -85,6 +169,9 @@ export interface WalletRadarRow {
   recentBuys: string[];
   devClusterLinkRisk: boolean;
   notes?: string;
+  qualityScore?: number;
+  whyTracked?: string;
+  confidence?: ScoreConfidence;
 }
 
 export interface DevLaunchRecord {
@@ -92,10 +179,11 @@ export interface DevLaunchRecord {
   launchDate: string;
   athMultiple: number;
   rugLike: boolean;
+  timeToDumpHours?: number;
 }
 
 export interface DevTraceReport {
-  demo: boolean;
+  meta: SourceMeta;
   wallet: string;
   previousLaunches: number;
   migrationCount: number;
@@ -103,6 +191,18 @@ export interface DevTraceReport {
   rugWarnings: string[];
   linkedWallets: string[];
   launches: DevLaunchRecord[];
+  repeatMetadata?: {
+    tokenNamingPattern: string;
+    fundingSourceReuse: string;
+    averageTimeToDumpHours: number;
+    migrationRate: number;
+  };
+}
+
+export interface DecodedInstructionAccount {
+  pubkey: string;
+  isSigner: boolean;
+  isWritable: boolean;
 }
 
 export interface DecodedInstruction {
@@ -111,6 +211,8 @@ export interface DecodedInstruction {
   name: string;
   summary: string;
   explained: boolean;
+  rawData?: string;
+  accounts: DecodedInstructionAccount[];
   warnings?: string[];
 }
 
@@ -121,15 +223,26 @@ export interface TransactionSafetyFinding {
     | "unexpected_token_account"
     | "suspicious_fee_receiver"
     | "unexplained_instruction"
-    | "route_mismatch";
+    | "route_mismatch"
+    | "platform_fee_mismatch"
+    | "writable_unknown_account"
+    | "multiple_authority_or_signer"
+    | "token_balance_delta_mismatch"
+    | "high_slippage"
+    | "abnormal_priority_fee";
   severity: "info" | "warning" | "critical";
   message: string;
 }
 
 export interface DecodedTransactionReport {
-  demo: boolean;
+  meta: SourceMeta;
+  decodeStatus: "decoded" | "partially_decoded" | "unknown_program" | "needs_manual_verification";
   routeHint?: string;
   expectedRoute?: string;
+  messageVersion: "legacy" | "v0" | "unknown";
+  accountKeys: string[];
+  writableAccounts: string[];
+  signerAccounts: string[];
   instructions: DecodedInstruction[];
   fees: {
     networkFeeLamports: number;
@@ -137,6 +250,10 @@ export interface DecodedTransactionReport {
     platformFeeLamports: number;
     platformFeeReceiver?: string;
     totalLamports: number;
+  };
+  transfers: {
+    solTransfers: Array<{ from: string; to: string; lamports: number }>;
+    splTokenTransfers: Array<{ mint: string; from: string; to: string; amountRaw: string }>;
   };
   findings: TransactionSafetyFinding[];
   safeToSign: boolean;
@@ -151,7 +268,12 @@ export interface WatchlistItem {
   humanFlowScore: number;
   devRiskScore: number;
   lastSignal: string;
+  riskChange?: number;
+  notes?: string;
+  tags?: string[];
+  lastCheckedAt?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface PaperTrade {
@@ -165,6 +287,8 @@ export interface PaperTrade {
   pnlUsd?: number;
   pnlPercent?: number;
   note?: string;
+  tags?: string[];
+  strategyPresetTested?: string;
   createdAt: string;
   closedAt?: string;
 }
@@ -173,4 +297,9 @@ export interface ApiEnvelope<T> {
   ok: boolean;
   demo: boolean;
   data: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
 }

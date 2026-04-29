@@ -1,7 +1,7 @@
 {
   "name": "trenchflow-monorepo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TrenchFlow - signal-to-execution layer for Solana trench traders",
   "packageManager": "pnpm@9.12.0",
   "scripts": {
@@ -9,11 +9,31 @@
     "dev:all": "corepack pnpm -r --parallel --filter ./apps/* dev",
     "build": "corepack pnpm -r build",
     "typecheck": "corepack pnpm -r typecheck",
-    "lint": "corepack pnpm -r lint",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "clean": "rimraf node_modules apps/*/node_modules packages/*/node_modules apps/*/.next apps/*/dist coverage .turbo",
     "db:generate": "corepack pnpm --filter @trenchflow/api prisma:generate",
     "db:migrate": "corepack pnpm --filter @trenchflow/api prisma:migrate"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "@next/eslint-plugin-next": "^14.2.35",
+    "@playwright/test": "^1.53.1",
+    "@types/node": "^22.14.1",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.15.0",
+    "prettier": "^3.5.3",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1",
+    "@typescript-eslint/parser": "^8.30.1",
+    "@typescript-eslint/eslint-plugin": "^8.30.1",
+    "jsdom": "^26.1.0"
   }
 }

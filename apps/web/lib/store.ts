@@ -2,7 +2,14 @@
 
 import { create } from "zustand";
 
-export type AppTab = "Terminal" | "Watchlist" | "Wallet Radar" | "DevTrace" | "Paper Mode" | "Security Center" | "Settings";
+export type AppTab =
+  | "Terminal"
+  | "Watchlist"
+  | "Wallet Radar"
+  | "DevTrace"
+  | "Paper Mode"
+  | "Security Center"
+  | "Settings";
 
 interface AppState {
   activeTab: AppTab;
